@@ -9,8 +9,8 @@ import { AdminRevenue } from '@/dtos/food/revenue';
 import { foodApi } from '@/lib/api';
 import { formatMoney, formatNumber } from '@/lib/format';
 
-const STATUS_LABELS: Record<string, string> = { PENDING: 'Chờ xử lý', CONFIRMED: 'Đã xác nhận', COMPLETED: 'Hoàn thành', CANCELLED: 'Đã huỷ' };
-const STATUS_COLORS: Record<string, string> = { PENDING: '#f59e0b', CONFIRMED: '#3b82f6', COMPLETED: '#10b981', CANCELLED: '#ef4444' };
+const STATUS_LABELS: Record<string, string> = { UNPAID: 'Chưa thanh toán', PAID: 'Đã thanh toán', CANCELLED: 'Đã huỷ', REFUNDED: 'Đã hoàn' };
+const STATUS_COLORS: Record<string, string> = { UNPAID: '#f59e0b', PAID: '#10b981', CANCELLED: '#ef4444', REFUNDED: '#a855f7' };
 
 export default function RevenueReportPage() {
   const [tab, setTab] = useState<'song' | 'food'>('food');

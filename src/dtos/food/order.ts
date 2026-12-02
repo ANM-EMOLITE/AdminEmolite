@@ -3,9 +3,11 @@ export interface FoodOrderSearchParams {
   storeRefCode?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
-  orderStatus?: string | null;
-  paymentStatus?: string | null;
+  /** UNPAID | PAID | CANCELLED | REFUNDED */
+  status?: string | null;
 }
+
+export type FoodOrderStatus = 'UNPAID' | 'PAID' | 'CANCELLED' | 'REFUNDED';
 
 export interface FoodOrder {
   id: number;
@@ -15,8 +17,7 @@ export interface FoodOrder {
   customerName: string;
   storeRefCode: string;
   totalAmount: number;
-  orderStatus: string;
-  paymentStatus: string;
+  orderStatus: FoodOrderStatus;
   createdAt?: string;
   items: { id: number; foodName: string; quantity: number; totalPrice: number }[];
 }
