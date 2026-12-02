@@ -5,10 +5,12 @@ import {
   BarChart3,
   ChartColumn,
   Disc3,
+  HandCoins,
   LayoutGrid,
   LogOut,
   Music,
   PenLine,
+  Settings,
   ShieldAlert,
   Store,
   Tag,
@@ -18,6 +20,7 @@ import {
   Users,
   UserStar,
   Utensils,
+  Wallet,
   FileText,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -30,6 +33,7 @@ export const MENU = [
     items: [
       { label: 'Tổng Quan', url: '/dashboard', icon: LayoutGrid },
       { label: 'Thông Tin Cá Nhân', url: '/profile', icon: User },
+      { label: 'Cấu Hình Hệ Thống', url: '/food/system-settings', icon: Settings },
     ],
   },
   {
@@ -40,6 +44,8 @@ export const MENU = [
       { label: 'Danh Sách Đại Lý', url: '/food/agents', icon: UserCheck },
       { label: 'Danh Sách Cửa Hàng', url: '/food/stores', icon: Store },
       { label: 'Danh Sách Khách Hàng', url: '/food/customers', icon: UserPlus },
+      { label: 'Duyệt Nạp Ví', url: '/food/wallet-topups', icon: Wallet },
+      { label: 'Quyết Toán Đại Lý', url: '/food/store-settlements', icon: HandCoins },
     ],
   },
   {
