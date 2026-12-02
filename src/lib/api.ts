@@ -110,6 +110,8 @@ export const musicApi = {
 export const foodApi = {
   get: <T>(path: string) => request<T>(FOOD_URL, 'GET', path, undefined, false),
   post: <T>(path: string, body?: unknown) => request<T>(FOOD_URL, 'POST', path, body ?? {}, false),
+  put: <T>(path: string, body?: unknown) => request<T>(FOOD_URL, 'PUT', path, body ?? {}, false),
+  delete: <T>(path: string) => request<T>(FOOD_URL, 'DELETE', path, undefined, false),
 };
 
 export function errorMessage(err: unknown, fallback = 'Lỗi hệ thống') {

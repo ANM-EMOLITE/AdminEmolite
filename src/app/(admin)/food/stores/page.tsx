@@ -1,29 +1,56 @@
 'use client';
 
-import { ImagePlus, Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { Eye, EyeOff, ImagePlus, Plus, Trash2, X } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { Column, DataTable } from '@/components/DataTable';
 import { Modal } from '@/components/DetailPanel';
 import { FilterBar } from '@/components/FilterBar';
 import { PageHeader, buttonPrimary, buttonSecondary, inputClass } from '@/components/PageHeader';
+import { useToast } from '@/components/Toast';
 import { FoodAgentProfile } from '@/dtos/food/account';
 import { FoodResponse, FoodTableResponse } from '@/dtos/food/base';
 import { FoodStore, FoodStoreSearchParams } from '@/dtos/food/store';
 import { errorMessage, foodApi } from '@/lib/api';
 import { boolFilter, pageCount, useTable, withIndex } from '@/lib/useTable';
 
-const columns: Column<FoodStore>[] = [
-  { key: 'stt', label: 'STT', width: 80, align: 'center' },
-  { key: 'thumbnailUrl', label: 'Ảnh', type: 'image', width: 100 },
-  { key: 'storeName', label: 'Tên cửa hàng' },
-  { key: 'phoneNumber', label: 'Số điện thoại' },
-  { key: 'address', label: 'Địa chỉ' },
-  { key: 'isActive', label: 'Trạng thái', type: 'status', align: 'center' },
-];
+type StoreAction = { type: 'hide' | 'show' | 'delete'; store: FoodStore };
+
+const ACTION_TEXT: Record<StoreAction['type'], { title: string; confirm: string; message: (name: string) => string }> = {
+  hide: {
+    title: 'Ẩn cửa hàng',
+    confirm: 'Ẩn cửa hàng',
+    message: name =>
+      `Cửa hàng "${name}" sẽ biến mất khỏi danh sách, khách vào bằng link cũng không xem hay đặt món được. Đại lý đăng nhập sẽ thấy trang "Cửa hàng đang tạm ẩn" và có thể gửi yêu cầu mở lại.`,
+  },
+  show: {
+    title: 'Hiển thị lại cửa hàng',
+    confirm: 'Hiển thị',
+    message: name => `Cửa hàng "${name}" sẽ hiển thị lại cho khách và đại lý dùng được bình thường.`,
+  },
+  delete: {
+    title: 'Xoá cửa hàng',
+    confirm: 'Xoá cửa hàng',
+    message: name =>
+      `Cửa hàng "${name}" sẽ bị xoá khỏi hệ thống: khách không thể truy cập, đại lý sở hữu sẽ không còn cửa hàng. Thao tác này không thể hoàn tác trên trang quản trị.`,
+  },
+};
 
 const emptyForm = { storeName: '', ownerAccountId: '', phoneNumber: '', address: '', description: '' };
 
 export default function FoodStoresPage() {
+  return (
+    <Suspense>
+      <FoodStoresContent />
+    </Suspense>
+  );
+}
+
+function FoodStoresContent() {
+  const toast = useToast();
+  const initialKeyword = useSearchParams().get('keyword') ?? '';
+  const [pendingAction, setPendingAction] = useState<StoreAction | null>(null);
+  const [acting, setActing] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [file, setFile] = useState<File | null>(null);
@@ -41,8 +68,78 @@ export default function FoodStoresPage() {
       });
       return { rows: withIndex(res.items ?? [], q.page, q.pageSize), totalPages: pageCount(res.totalRecords, q.pageSize), totalRecords: res.totalRecords };
     },
-    { filter: {} },
+    { filter: initialKeyword ? { keyword: initialKeyword } : {} },
   );
+
+  const columns: Column<FoodStore>[] = [
+    { key: 'stt', label: 'STT', width: 80, align: 'center' },
+    { key: 'thumbnailUrl', label: 'Ảnh', type: 'image', width: 100 },
+    { key: 'storeName', label: 'Tên cửa hàng' },
+    { key: 'phoneNumber', label: 'Số điện thoại' },
+    { key: 'address', label: 'Địa chỉ' },
+    {
+      key: 'isActive',
+      label: 'Hiển thị',
+      type: 'badge',
+      align: 'center',
+      badge: { trueLabel: 'Đang hiển thị', falseLabel: 'Đang ẩn', falseClass: 'bg-amber-100 text-amber-700' },
+    },
+    {
+      key: 'actions',
+      label: 'Thao tác',
+      width: 130,
+      align: 'center',
+      render: store => (
+        <div className="flex items-center justify-center gap-1.5" onClick={e => e.stopPropagation()}>
+          <button
+            type="button"
+            title={store.isActive ? 'Ẩn cửa hàng' : 'Hiển thị cửa hàng'}
+            onClick={() => setPendingAction({ type: store.isActive ? 'hide' : 'show', store })}
+            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border transition ${
+              store.isActive ? 'border-amber-200 text-amber-600 hover:bg-amber-50' : 'border-green-200 text-green-600 hover:bg-green-50'
+            }`}
+          >
+            {store.isActive ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            title="Xoá cửa hàng"
+            onClick={() => setPendingAction({ type: 'delete', store })}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-red-200 text-red-600 transition hover:bg-red-50"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  const confirmAction = async () => {
+    if (!pendingAction) return;
+
+    const { type, store } = pendingAction;
+    setActing(true);
+
+    try {
+      const res =
+        type === 'delete'
+          ? await foodApi.delete<FoodResponse<string>>(`admin/stores/${store.id}`)
+          : await foodApi.put<FoodResponse<string>>(`admin/stores/${store.id}/visibility?isVisible=${type === 'show'}`);
+
+      if (res.isSuccess === false) {
+        toast.error(res.message || 'Thao tác thất bại');
+        return;
+      }
+
+      toast.success(type === 'delete' ? 'Đã xoá cửa hàng' : type === 'hide' ? 'Đã ẩn cửa hàng' : 'Đã hiển thị cửa hàng');
+      setPendingAction(null);
+      table.reload();
+    } catch (err) {
+      toast.error(errorMessage(err, 'Thao tác thất bại'));
+    } finally {
+      setActing(false);
+    }
+  };
 
   const openCreate = async () => {
     setForm(emptyForm);
@@ -111,15 +208,16 @@ export default function FoodStoresPage() {
 
       <div className="mb-4">
         <FilterBar
+          initialValues={{ keyword: initialKeyword }}
           fields={[
             { key: 'keyword', label: 'Tìm kiếm', type: 'text', placeholder: 'Tên cửa hàng...' },
             {
               key: 'isActive',
-              label: 'Trạng thái',
+              label: 'Hiển thị',
               type: 'select',
               options: [
-                { label: 'Hoạt động', value: 'true' },
-                { label: 'Ngừng hoạt động', value: 'false' },
+                { label: 'Đang hiển thị', value: 'true' },
+                { label: 'Đang ẩn', value: 'false' },
               ],
             },
           ]}
@@ -128,6 +226,34 @@ export default function FoodStoresPage() {
       </div>
 
       <DataTable columns={columns} {...table.tableProps} emptyText="Chưa có dữ liệu cửa hàng" onPageChange={table.setPage} onPageSizeChange={table.setPageSize} />
+
+      <Modal
+        open={!!pendingAction}
+        title={pendingAction ? ACTION_TEXT[pendingAction.type].title : ''}
+        onClose={() => !acting && setPendingAction(null)}
+      >
+        {pendingAction && (
+          <div className="space-y-4">
+            <p className="text-sm leading-6 text-gray-600">{ACTION_TEXT[pendingAction.type].message(pendingAction.store.storeName)}</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button className={buttonSecondary} disabled={acting} onClick={() => setPendingAction(null)}>
+                Hủy
+              </button>
+              <button
+                disabled={acting}
+                onClick={confirmAction}
+                className={
+                  pendingAction.type === 'delete'
+                    ? 'inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-60'
+                    : buttonPrimary
+                }
+              >
+                {acting ? 'Đang xử lý...' : ACTION_TEXT[pendingAction.type].confirm}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <Modal open={showCreate} title="Tạo cửa hàng" subtitle="Tạo cửa hàng mới cho hệ thống FoodEmolite" onClose={() => !creating && setShowCreate(false)}>
         <div className="space-y-4">
