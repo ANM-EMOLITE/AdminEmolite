@@ -18,9 +18,19 @@ const FOOD_ACTIONS: Record<string, string> = {
   CREATE_AGENT: 'Tạo đại lý',
   CREATE_ORDER: 'Tạo đơn hàng',
   CONFIRM_PAYMENT: 'Xác nhận thanh toán',
+  APPROVE_WALLET_TOPUP: 'Duyệt nạp ví',
+  REJECT_WALLET_TOPUP: 'Từ chối nạp ví',
+  UPDATE_SYSTEM_SETTINGS: 'Cập nhật cấu hình',
+  SETTLE_STORE_BALANCE: 'Quyết toán đại lý',
+  COLLECT_STORE_BALANCE: 'Thu tiền đại lý',
+  OPEN_CUSTOMER_DEBT: 'Ghi nợ khách phải trả',
+  RESOLVE_CUSTOMER_DEBT: 'Xoá nợ khách phải trả',
+  VOID_CUSTOMER_DEBT: 'Huỷ nợ khách phải trả',
+  RESOLVE_STORE_DEBT: 'Xử lý nợ phải trả khách',
+  SYNC_GUEST_ACCOUNT: 'Đồng bộ khách vãng lai',
 };
 
-const FOOD_ACTORS: Record<string, string> = { Customer: 'Khách hàng', Guest: 'Khách vãng lai', Agent: 'Đại lý', System: 'Hệ thống' };
+const FOOD_ACTORS: Record<string, string> = { Customer: 'Khách hàng', Guest: 'Khách vãng lai', Agent: 'Đại lý', System: 'Hệ thống', ADMIN: 'Admin' };
 
 const toOptions = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ label, value }));
 

@@ -16,6 +16,7 @@ const emptySettings: SystemSettings = {
   topupAccountNumber: '',
   topupAccountName: '',
   refundToWalletByDefault: true,
+  storeNegativeLimit: 500000,
 };
 
 export default function SystemSettingsPage() {
@@ -143,6 +144,19 @@ export default function SystemSettingsPage() {
                   <span className="block text-sm text-gray-500">
                     Khi đại lý huỷ đơn đã thanh toán, lựa chọn “Hoàn vào ví cá nhân của khách” được chọn sẵn. Đại lý vẫn có thể đổi sang tự hoàn.
                   </span>
+                </span>
+              </label>
+
+              <label className="mt-4 block">
+                <span className="mb-1 block text-sm font-medium text-gray-700">Hạn mức âm của cửa hàng (đ)</span>
+                <input
+                  className={inputClass}
+                  inputMode="numeric"
+                  value={form.storeNegativeLimit.toLocaleString('vi-VN')}
+                  onChange={e => setForm({ ...form, storeNegativeLimit: Number(e.target.value.replace(/\D/g, '')) })}
+                />
+                <span className="mt-1 block text-sm text-gray-500">
+                  Số dư cửa hàng được âm tối đa bao nhiêu khi hoàn tiền vào ví khách. Vượt mức này đại lý phải tự trả khách (ghi nợ) hoặc nộp tiền cho hệ thống trước.
                 </span>
               </label>
             </div>

@@ -20,7 +20,7 @@ export interface WalletTopup {
   balance: number;
 }
 
-export type StoreBalanceTransactionType = 'WALLET_ORDER' | 'WALLET_REFUND' | 'SETTLEMENT';
+export type StoreBalanceTransactionType = 'WALLET_ORDER' | 'WALLET_REFUND' | 'SETTLEMENT' | 'COLLECTION';
 
 export interface StoreBalanceSearchParams {
   keyword?: string;
@@ -54,6 +54,7 @@ export const STORE_BALANCE_TRANSACTION_TEXT: Record<StoreBalanceTransactionType,
   WALLET_ORDER: 'Khách trả bằng ví',
   WALLET_REFUND: 'Hoàn vào ví khách',
   SETTLEMENT: 'Quyết toán',
+  COLLECTION: 'Thu tiền đại lý',
 };
 
 export interface SystemSettings {
@@ -62,6 +63,7 @@ export interface SystemSettings {
   topupAccountNumber: string | null;
   topupAccountName: string | null;
   refundToWalletByDefault: boolean;
+  storeNegativeLimit: number;
 }
 
 export const TOPUP_STATUS: Record<WalletTopupStatus, { label: string; className: string }> = {
