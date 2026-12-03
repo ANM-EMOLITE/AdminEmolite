@@ -92,7 +92,7 @@ export function Sidebar() {
       <div className="flex h-16 items-center border-b border-gray-100 px-3">
         <Link href="/dashboard" className="group flex w-full items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-violet-50">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logoMusic.png" alt="Emolite" className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-black/5" />
+          <img src="/logo.webp" alt="Emolite Admin" className="h-12 w-12 shrink-0 object-contain" />
           <p className="bg-linear-to-r from-violet-600 to-blue-600 bg-clip-text text-lg leading-none font-bold tracking-tight whitespace-nowrap text-transparent">
             Emolite Admin
           </p>

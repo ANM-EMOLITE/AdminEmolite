@@ -5,7 +5,7 @@ import { ToastProvider } from '@/components/Toast';
 
 export const metadata: Metadata = {
   title: 'Emolite Admin',
-  icons: { icon: '/favicon.ico' },
+  icons: { icon: '/favicon.png' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

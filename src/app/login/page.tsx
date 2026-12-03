@@ -45,7 +45,7 @@ export default function LoginPage() {
         <div className="relative z-10 flex w-full flex-col justify-between p-12">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logoMusic.png" alt="Emolite" className="h-11 w-11 rounded-xl object-cover shadow-lg ring-2 ring-white/30" />
+            <img src="/logo.webp" alt="Emolite Admin" className="h-14 w-14 shrink-0 object-contain" />
             <span className="text-xl font-bold tracking-tight">Emolite Admin</span>
           </div>
           <div className="max-w-md">
