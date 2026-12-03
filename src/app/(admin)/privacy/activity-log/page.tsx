@@ -27,6 +27,7 @@ const FOOD_ACTIONS: Record<string, string> = {
   RESOLVE_CUSTOMER_DEBT: 'Xoá nợ khách phải trả',
   VOID_CUSTOMER_DEBT: 'Huỷ nợ khách phải trả',
   RESOLVE_STORE_DEBT: 'Xử lý nợ phải trả khách',
+  CHARGE_CUSTOMER_WALLET: 'Trừ ví đơn đặt hộ',
   SYNC_GUEST_ACCOUNT: 'Đồng bộ khách vãng lai',
 };
 
